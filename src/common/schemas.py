@@ -60,3 +60,22 @@ class TelemetryEventResponse(TelemetryEventBase):
 
     class Config:
         from_attributes = True
+
+class IncidentResponse(BaseModel):
+    incident_id: uuid.UUID
+    incident_code: str
+    primary_asset_id: Optional[uuid.UUID] = None
+    title: Optional[str] = None
+    description: Optional[str] = None
+    severity: Optional[str] = None
+    status: str
+    started_at: Optional[datetime] = None
+    resolved_at: Optional[datetime] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class IncidentUpdate(BaseModel):
+    status: Optional[str] = None
+    resolution_notes: Optional[str] = None
