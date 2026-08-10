@@ -79,3 +79,26 @@ class Anomaly(Base):
     affected_features = Column(JSONB)
     status = Column(String(30), default="open")
     created_at = Column(TIMESTAMP, server_default=func.now())
+
+class Incident(Base):
+    __tablename__ = "incidents"
+
+    incident_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    incident_code = Column(String(50), unique=True, nullable=False)
+    plant_id = Column(UUID(as_uuid=True), ForeignKey("plants.plant_id"))
+    line_id = Column(UUID(as_uuid=True), ForeignKey("production_lines.line_id"))
+    primary_asset_id = Column(UUID(as_uuid=True), ForeignKey("assets.asset_id"))
+    title = Column(String(255))
+    description = Column(String)
+    severity = Column(String(20))
+    status = Column(String(30), default="open")
+    started_at = Column(TIMESTAMP(timezone=True))
+    resolved_at = Column(TIMESTAMP(timezone=True))
+    business_impact_score = Column(Numeric(8, 3))
+    created_at = Column(TIMESTAMP, server_default=func.now())
+
+class IncidentAnomaly(Base):
+    __tablename__ = "incident_anomalies"
+
+    incident_id = Column(UUID(as_uuid=True), ForeignKey("incidents.incident_id"), primary_key=True)
+    anomaly_id = Column(UUID(as_uuid=True), ForeignKey("anomalies.anomaly_id"), primary_key=True)
