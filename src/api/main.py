@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from src.api.routes import health, assets, sensors, telemetry, anomalies, incidents
+from src.api.routes import health, assets, sensors, telemetry, anomalies, incidents, forecast
 
 app = FastAPI(
     title="CauseFlow AI",
@@ -13,6 +13,7 @@ app.include_router(sensors.router)
 app.include_router(telemetry.router)
 app.include_router(anomalies.router)
 app.include_router(incidents.router)
+app.include_router(forecast.router)
 
 @app.get("/")
 def root():

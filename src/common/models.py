@@ -102,3 +102,17 @@ class IncidentAnomaly(Base):
 
     incident_id = Column(UUID(as_uuid=True), ForeignKey("incidents.incident_id"), primary_key=True)
     anomaly_id = Column(UUID(as_uuid=True), ForeignKey("anomalies.anomaly_id"), primary_key=True)
+
+class Forecast(Base):
+    __tablename__ = "forecasts"
+
+    forecast_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    incident_id = Column(UUID(as_uuid=True), ForeignKey("incidents.incident_id"), nullable=True)
+    asset_id = Column(UUID(as_uuid=True), ForeignKey("assets.asset_id"))
+    forecast_type = Column(String(100))
+    horizon_hours = Column(Integer)
+    predicted_probability = Column(Numeric(6, 5))
+    estimated_impact = Column(JSONB)
+    confidence_interval = Column(JSONB)
+    model_version = Column(String(100))
+    created_at = Column(TIMESTAMP, server_default=func.now())
