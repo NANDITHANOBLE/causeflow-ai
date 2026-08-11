@@ -116,3 +116,20 @@ class Forecast(Base):
     confidence_interval = Column(JSONB)
     model_version = Column(String(100))
     created_at = Column(TIMESTAMP, server_default=func.now())
+
+class Recommendation(Base):
+    __tablename__ = "recommendations"
+
+    recommendation_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    incident_id = Column(UUID(as_uuid=True), ForeignKey("incidents.incident_id"))
+    action_type = Column(String(100))
+    action_description = Column(String)
+    priority = Column(String(20))
+    expected_benefit = Column(JSONB)
+    estimated_cost = Column(Numeric(12, 2))
+    estimated_downtime_minutes = Column(Integer)
+    risk_score = Column(Numeric(6, 5))
+    safety_status = Column(String(50))
+    explanation = Column(String)
+    status = Column(String(30), default="pending")
+    created_at = Column(TIMESTAMP, server_default=func.now())
