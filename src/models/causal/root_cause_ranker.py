@@ -2,8 +2,8 @@ from typing import List, Dict
 from src.models.causal.graph_builder import build_manufacturing_causal_graph, get_upstream_factors
 
 FEATURE_TO_SYMPTOM = {
-    "vibration_rms_mm_s_diff_zscore": "vibration_increase",
-    "temperature_celsius_diff_zscore": "motor_temperature_increase",
+    "vibration_diff_zscore": "vibration_increase",
+    "temperature_diff_zscore": "motor_temperature_increase",
 }
 
 # Only these are TRUE actionable root causes - intermediate symptom nodes
