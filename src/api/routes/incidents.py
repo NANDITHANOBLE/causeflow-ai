@@ -9,6 +9,7 @@ from src.common.database import get_db
 from src.common.models import Incident
 from src.common.schemas import IncidentResponse, IncidentUpdate
 from src.services.incident_service import group_anomalies_into_incidents
+from src.services.recommendation_service import generate_recommendations, persist_recommendations
 
 router = APIRouter(prefix="/api/v1/incidents", tags=["incidents"])
 
@@ -88,4 +89,38 @@ def analyze_root_cause(incident_id: uuid.UUID, db: Session = Depends(get_db)):
         "incident_id": str(incident_id),
         "analysis_timestamp": incident.created_at,
         "root_causes": root_causes
+    }
+
+@router.get("/{incident_id}/recommendations")
+def get_recommendations(incident_id: uuid.UUID, db: Session = Depends(get_db)):
+    incident = db.query(Incident).filter(Incident.incident_id == incident_id).first()
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incident not found")
+
+    linked_anomaly_ids = (
+        db.query(IncidentAnomaly.anomaly_id)
+        .filter(IncidentAnomaly.incident_id == incident_id)
+        .subquery()
+    )
+    anomalies = db.query(Anomaly).filter(Anomaly.anomaly_id.in_(linked_anomaly_ids)).all()
+
+    aggregated_features = {}
+    for anomaly in anomalies:
+        if not anomaly.affected_features:
+            continue
+        for feature_name, value in anomaly.affected_features.items():
+            if feature_name not in aggregated_features or abs(value) > abs(aggregated_features[feature_name]):
+                aggregated_features[feature_name] = value
+
+    root_causes = rank_root_causes(aggregated_features, maintenance_days_since=None)
+
+    if not root_causes:
+        return {"incident_id": str(incident_id), "recommendations": []}
+
+    recommendations = generate_recommendations(root_causes)
+    persist_recommendations(db, incident_id, recommendations)
+
+    return {
+        "incident_id": str(incident_id),
+        "recommendations": recommendations
     }
